@@ -50,9 +50,9 @@ main{padding:14px;display:grid;gap:14px;max-width:1200px;margin:0 auto}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px}
 .panel h2{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-table{width:100%;border-collapse:collapse;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
 th{color:var(--muted);font-weight:500;text-align:left;padding:3px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
-td{padding:4px 6px;border-top:1px solid var(--border)}
+td{padding:4px 6px;border-top:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 td.r,th.r{text-align:right}
 .num{font-variant-numeric:tabular-nums;color:var(--text)}
 .bar{height:5px;border-radius:3px;background:var(--panel2);overflow:hidden;margin-top:3px}
@@ -228,8 +228,8 @@ $("grid").addEventListener("click", async e => {
     const pair = rows[0].length === 2; // exact matches → [address, count]
     const maxc = Math.max(1, ...rows.map(x=>x[x.length-1]));
     let h = pair
-      ? `<table><tr><th>${kind==="ip"?"requested path":"address"}</th><th class="r">count</th></tr>`
-      : `<table><tr><th>value</th><th>IP</th><th class="r">count</th></tr>`;
+      ? '<table><colgroup><col style="width:84%"><col style="width:16%"></colgroup><tr><th>'+(kind==="ip"?"requested path":"address")+'</th><th class="r">count</th></tr>'
+      : '<table><colgroup><col style="width:62%"><col style="width:22%"><col style="width:16%"></colgroup><tr><th>value</th><th>IP</th><th class="r">count</th></tr>';
     rows.forEach(x=>{
       if(pair){
         h += `<tr><td title="${esc(x[0])}">${esc(x[0])}</td><td class="r num">${fmtN(x[1])}</td></tr>`;
@@ -381,7 +381,7 @@ function renderHeat(d){
 function tableHtml(headers, rows, opts){
   opts = opts || {};
   if(!rows || !rows.length) return `<div class="empty">no data</div>`;
-  let h = "<table><tr>"+headers.map(x=>`<th${x.r?' class="r"':""}>${x.t}</th>`).join("")+"</tr>";
+  let h = '<table><colgroup><col style="width:84%"><col style="width:16%"></colgroup><tr>'+headers.map(x=>`<th${x.r?' class="r"':""}>${x.t}</th>`).join("")+"</tr>";
   const max = opts.max || Math.max(1, ...rows.map(r=>r[1]));
   const color = opts.color || "";
   rows.forEach(r=>{
@@ -420,7 +420,7 @@ function renderGrid(d){
   const cls = {
     1:["1xx","c1"],2:["2xx","c2"],3:["3xx","c3"],4:["4xx","c4"],5:["5xx","c5"]
   };
-  let st = "<table><tr><th>class</th><th class='r'>count</th><th class='r'>%</th></tr>";
+  let st = "<table><colgroup><col style='width:18%'><col style='width:41%'><col style='width:41%'></colgroup><tr><th>class</th><th class='r'>count</th><th class='r'>%</th></tr>";
   (d.statuses.classes||[]).forEach(c=>{
     const [name, color] = cls[c[0]] || [String(c[0])+"xx", "c1"];
     const pct = d.general.requests ? (100*c[1]/d.general.requests).toFixed(1) : "0";
